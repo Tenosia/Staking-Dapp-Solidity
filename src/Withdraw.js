@@ -19,21 +19,32 @@ class Withdraw extends Component {
 
             <div class="">
                 <h6> <p className='token-declaration-text'>       You have {window.web3.utils.fromWei(this.props.LPTokenBalance, 'Ether')} STK tokens staked</p></h6>
+                <div className="alert alert-info" role="alert">
+                    <small><strong>Note:</strong> Withdrawing will withdraw ALL of your staked tokens, not a partial amount.</small>
+                </div>
                 <form onSubmit={(event) => {
                     event.preventDefault()
-                    let AmountToBeWithdrawn
-                    AmountToBeWithdrawn = window.web3.utils.toWei(this.state.withdrawAmount, 'Ether')
-                    this.props.Withdraw(AmountToBeWithdrawn)
-
-                    if (this.props.stakingcontractdata === true) {
-                        this.props.StakingContract.events.allEvents()
-                            .on('data', (event) => {
-                                window.location.reload()
-                            })
-                            .on('error', console.error);
+                    
+                    // Input validation
+                    const withdrawAmount = parseFloat(this.state.withdrawAmount)
+                    if (isNaN(withdrawAmount) || withdrawAmount <= 0) {
+                        alert('Please enter a valid amount greater than 0')
+                        return
                     }
-                    else { }
 
+                    const lpBalance = parseFloat(window.web3.utils.fromWei(this.props.LPTokenBalance, 'Ether'))
+                    if (withdrawAmount > lpBalance) {
+                        alert('Insufficient LP token balance. You cannot withdraw more than you have staked.')
+                        return
+                    }
+
+                    try {
+                        const AmountToBeWithdrawn = window.web3.utils.toWei(this.state.withdrawAmount, 'Ether')
+                        this.props.Withdraw(AmountToBeWithdrawn)
+                    } catch (error) {
+                        console.error('Error converting amount:', error)
+                        alert('Error processing withdrawal amount. Please try again.')
+                    }
                 }} min='0' >
                     <div class="form-group">
                         <label for="exampleInputEmail1">STAKE Token</label>
