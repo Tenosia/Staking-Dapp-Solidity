@@ -1,79 +1,269 @@
-you can migrate all contracts to the blockchain using truffle. take note to remove 5_initial_migration.js, the migration file for the staking contract from the migrations folder first. migrate all other contracts, then supply all constructor arguments needed to deploy the staking contract code after. they are all token addresses so use 'truffle networks' to get that. Also move the new updated deployed contract json files from build folder to the src folder. after that 'npm start' the react app
+# Staking DApp
 
+A decentralized application (DApp) for staking ERC20 tokens and earning rewards. Built with React, Web3.js, and Solidity smart contracts.
 
+## Features
 
+- **Token Staking**: Stake your STK (StakeToken) tokens to earn rewards
+- **LP Tokens**: Receive LP (Liquidity Provider) tokens as proof of your staked amount
+- **Rewards**: Earn RWD (RewardToken) tokens as interest on your staked tokens
+- **Web3 Integration**: Seamless integration with MetaMask and other Web3 wallets
+- **Real-time Updates**: Automatic balance updates after transactions
 
+## Prerequisites
 
+Before you begin, ensure you have the following installed:
 
+- [Node.js](https://nodejs.org/) (v14 or higher)
+- [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/)
+- [Truffle](https://www.trufflesuite.com/truffle) (v5 or higher)
+- [Ganache](https://www.trufflesuite.com/ganache) (for local development)
+- [MetaMask](https://metamask.io/) browser extension
 
+## Project Structure
 
-# Getting Started with Create React App
+```
+Staking-Dapp/
+├── contracts/          # Solidity smart contracts
+│   ├── IERC20.sol      # ERC20 interface
+│   ├── StakeToken.sol  # Token to be staked
+│   ├── LPToken.sol     # Liquidity Provider tokens
+│   ├── RewardToken.sol # Reward tokens
+│   └── StakingContract.sol # Main staking contract
+├── src/                # React frontend
+│   ├── App.js          # Main application component
+│   ├── Main.js         # Main UI component
+│   ├── Stake.js        # Staking interface
+│   ├── Withdraw.js     # Withdrawal interface
+│   └── Navbar.js       # Navigation bar
+├── public/             # Static files
+├── migrations/         # Truffle migration files
+└── truffle-config.js   # Truffle configuration
+```
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Installation
 
-## Available Scripts
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd Staking-Dapp
+   ```
 
-In the project directory, you can run:
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-### `npm start`
+3. **Install Truffle globally** (if not already installed)
+   ```bash
+   npm install -g truffle
+   ```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Configuration
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+### Environment Setup
 
-### `npm test`
+1. **Create a `.secret` file** in the root directory with your wallet mnemonic:
+   ```
+   your twelve word mnemonic phrase goes here
+   ```
+   **IMPORTANT**: Never commit this file to version control! It's already in `.gitignore`.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+   Alternatively, you can set the `MNEMONIC` environment variable:
+   ```bash
+   export MNEMONIC="your twelve word mnemonic phrase"
+   ```
 
-### `npm run build`
+2. **Set up Infura** (for testnet/mainnet deployment):
+   - Create an account at [Infura](https://infura.io/)
+   - Get your project ID
+   - Set it as an environment variable:
+     ```bash
+     export INFURA_PROJECT_ID="your-infura-project-id"
+     ```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Network Configuration
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+The project is configured for:
+- **Development**: Local Ganache (port 8545)
+- **Sepolia Testnet**: Ethereum testnet (recommended for testing)
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+To deploy to other networks, update `truffle-config.js`.
 
-### `npm run eject`
+## Deployment
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+### Local Development
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+1. **Start Ganache**
+   - Open Ganache and create a new workspace
+   - Note the RPC server address (usually `http://127.0.0.1:8545`)
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+2. **Compile contracts**
+   ```bash
+   truffle compile
+   ```
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+3. **Deploy contracts**
+   ```bash
+   truffle migrate --reset
+   ```
 
-## Learn More
+4. **Copy contract ABIs**
+   After deployment, copy the JSON files from `build/contracts/` to `src/`:
+   - `StakeToken.json`
+   - `LPToken.json`
+   - `RewardToken.json`
+   - `StakingContract.json` (renamed to `stakingContract.json`)
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Testnet Deployment
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+1. **Update network configuration** in `truffle-config.js` if needed
 
-### Code Splitting
+2. **Deploy to Sepolia testnet**
+   ```bash
+   truffle migrate --network sepolia
+   ```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+3. **Get contract addresses**
+   ```bash
+   truffle networks
+   ```
 
-### Analyzing the Bundle Size
+4. **Update contract addresses** in the frontend JSON files if needed
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Usage
 
-### Making a Progressive Web App
+### Starting the Frontend
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+1. **Start the React development server**
+   ```bash
+   npm start
+   ```
 
-### Advanced Configuration
+2. **Open your browser**
+   - Navigate to `http://localhost:3000`
+   - Make sure MetaMask is installed and connected
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+3. **Connect your wallet**
+   - Click "Connect Wallet" in MetaMask
+   - Select the appropriate network (Localhost 8545 for development, Sepolia for testnet)
 
-### Deployment
+### Staking Tokens
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+1. Ensure you have STK tokens in your wallet
+2. Enter the amount you want to stake
+3. Click "STAKE NOW"
+4. Approve the transaction in MetaMask
+5. Wait for confirmation
+6. You'll receive LP tokens representing your staked amount
 
-### `npm run build` fails to minify
+### Withdrawing Tokens
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+1. Ensure you have LP tokens (from previous staking)
+2. Enter the amount you want to withdraw (in LP tokens)
+3. Click "WITHDRAW NOW"
+4. Approve the transaction in MetaMask
+5. Wait for confirmation
+6. You'll receive:
+   - Your original staked STK tokens
+   - Reward tokens (1% of staked amount)
+
+## Smart Contracts
+
+### StakeToken (STK)
+- ERC20 token that users stake
+- Can be minted by owner or faucet contract
+
+### LPToken (LPT)
+- Represents staked tokens
+- Minted when staking, burned when withdrawing
+- Only transferable by the staking contract
+
+### RewardToken (RWD)
+- Reward token given as interest
+- Minted when withdrawing staked tokens
+- 1% of staked amount
+
+### StakingContract
+- Main contract managing staking operations
+- Handles staking, withdrawal, and reward distribution
+
+## Security Considerations
+
+- **Never commit your mnemonic** to version control
+- **Use testnets** for testing before mainnet deployment
+- **Audit smart contracts** before deploying to mainnet
+- **Test thoroughly** with small amounts first
+- **Keep private keys secure**
+
+## Troubleshooting
+
+### "Non-Ethereum browser detected"
+- Install MetaMask or another Web3 wallet
+- Refresh the page after installation
+
+### "Staking contract not deployed on this network"
+- Make sure you're on the correct network
+- Verify contracts are deployed using `truffle networks`
+- Check that contract JSON files are in the `src/` directory
+
+### "Insufficient balance"
+- Ensure you have enough STK tokens to stake
+- Check that you have ETH for gas fees
+
+### Transaction fails
+- Check MetaMask for error messages
+- Ensure you have enough ETH for gas
+- Verify you're on the correct network
+
+## 🧪 Testing
+
+Run tests with:
+```bash
+truffle test
+```
+
+## Build for Production
+
+Build the React app for production:
+```bash
+npm run build
+```
+
+The optimized build will be in the `build/` directory.
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## License
+
+This project is licensed under the MIT License.
+
+## Important Notes
+
+- **Withdrawal Behavior**: The current contract implementation withdraws all LP tokens at once, regardless of the amount specified in the UI. This is a known limitation.
+- **Reward Rate**: The reward rate is fixed at 1% of the staked amount.
+- **Network Support**: The app is configured for local development and Sepolia testnet. Update `truffle-config.js` for other networks.
+
+## Future Improvements
+
+- [ ] Partial withdrawal support
+- [ ] Time-based rewards
+- [ ] Staking pools with different reward rates
+- [ ] UI/UX improvements
+- [ ] Mobile responsiveness
+- [ ] Transaction history
+- [ ] Multi-token support
+
+## Support
+
+For issues and questions, please open an issue on GitHub.
+
+---
+
+**Built with using React, Web3.js, and Solidity**

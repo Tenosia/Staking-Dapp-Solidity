@@ -20,18 +20,26 @@ class Stake extends Component {
         <h6> <p className='token-declaration-text'>       You have {window.web3.utils.fromWei(this.props.LPTokenBalance, 'Ether')} STK tokens staked</p></h6>
         <form onSubmit={(event) => {
           event.preventDefault()
-          let AmountStaked
-          AmountStaked = window.web3.utils.toWei(this.state.stakeAmount, 'Ether')
-          this.props.stake(AmountStaked)
-
-          if (this.props.stakingcontractdata === true) {
-            this.props.StakingContract.events.allEvents()
-              .on('data', (event) => {
-                window.location.reload()
-              })
-              .on('error', console.error);
+          
+          // Input validation
+          const stakeAmount = parseFloat(this.state.stakeAmount)
+          if (isNaN(stakeAmount) || stakeAmount <= 0) {
+            alert('Please enter a valid amount greater than 0')
+            return
           }
-          else { }
+
+          if (stakeAmount > parseFloat(window.web3.utils.fromWei(this.props.StakeTokenBalance, 'Ether'))) {
+            alert('Insufficient balance. You cannot stake more than you have.')
+            return
+          }
+
+          try {
+            const AmountStaked = window.web3.utils.toWei(this.state.stakeAmount, 'Ether')
+            this.props.stake(AmountStaked)
+          } catch (error) {
+            console.error('Error converting amount:', error)
+            alert('Error processing stake amount. Please try again.')
+          }
         }}>
           <div class="form-group" style={{ marginTop: 0 }}>
             <label for="exampleInputNumber"> STAKE Token </label>

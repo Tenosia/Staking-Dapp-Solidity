@@ -35,3 +35,8 @@ artifacts/
 .firebaserc
 firebase.json
 netlify.toml
+
+# Secrets and environment variables
+.secret
+.env
+.env.local

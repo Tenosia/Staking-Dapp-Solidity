@@ -1,5 +1,9 @@
-var HDWalletProvider = require("@truffle/hdwallet-provider") ;
-const mnemonic = '6b5858d304182193ee936a063722a98ebd927528776720f9f8de1d30ad02c2e4';
+var HDWalletProvider = require("@truffle/hdwallet-provider");
+const fs = require('fs');
+
+// Load mnemonic from environment variable or .secret file
+// NEVER commit your mnemonic to version control!
+const mnemonic = process.env.MNEMONIC || (fs.existsSync('.secret') ? fs.readFileSync('.secret').toString().trim() : '');
 
 
 /**
@@ -62,14 +66,35 @@ module.exports = {
     // },
     // Useful for deploying to a public network.
     // NB: It's important to wrap the provider as a function.
-     ropsten: {
-     provider: () => new HDWalletProvider(mnemonic, `wss://ropsten.infura.io/ws/v3/a83882b86e4c4c97b62714d393a1e8dd`),
-     network_id: 3,       // Ropsten's id
-     gas: 5500000,        // Ropsten has a lower block limit than mainnet
-     //confirmations: 2,    // # of confs to wait between deployments. (default: 0)
-    // timeoutBlocks: 200,  // # of blocks before a deployment times out  (minimum/default: 50)
-     //skipDryRun: true     // Skip dry run before migrations? (default: false for public nets )
-     },
+    // Ropsten is deprecated. Use Sepolia or other testnets instead
+    // ropsten: {
+    //   provider: () => {
+    //     if (!mnemonic) {
+    //       throw new Error('MNEMONIC not found. Set it in .secret file or MNEMONIC environment variable');
+    //     }
+    //     return new HDWalletProvider(mnemonic, `wss://ropsten.infura.io/ws/v3/${process.env.INFURA_PROJECT_ID || ''}`);
+    //   },
+    //   network_id: 3,
+    //   gas: 5500000,
+    // },
+    
+    // Sepolia testnet (recommended)
+    sepolia: {
+      provider: () => {
+        if (!mnemonic) {
+          throw new Error('MNEMONIC not found. Set it in .secret file or MNEMONIC environment variable');
+        }
+        const infuraKey = process.env.INFURA_PROJECT_ID || '';
+        if (!infuraKey) {
+          throw new Error('INFURA_PROJECT_ID not found. Set it as an environment variable');
+        }
+        return new HDWalletProvider(mnemonic, `https://sepolia.infura.io/v3/${infuraKey}`);
+      },
+      network_id: 11155111,
+      gas: 5500000,
+      confirmations: 2,
+      timeoutBlocks: 200,
+    },
     // Useful for private networks
     // private: {
     // provider: () => new HDWalletProvider(mnemonic, `https://network.io`),
@@ -86,15 +111,14 @@ module.exports = {
   // Configure your compilers
   compilers: {
     solc: {
-       version: "0.4.26",    // Fetch exact version from solc-bin (default: truffle's version)
-      // docker: true,        // Use "0.5.1" you've installed locally with docker (default: false)
-      // settings: {          // See the solidity docs for advice about optimization and evmVersion
-      //  optimizer: {
-      //    enabled: false,
-      //    runs: 200
-      //  },
-      //  evmVersion: "byzantium"
-      // }
+      version: "0.8.0",    // Updated to match StakingContract.sol
+      settings: {
+        optimizer: {
+          enabled: true,
+          runs: 200
+        },
+        evmVersion: "istanbul"
+      }
     },
   },
 }; 
